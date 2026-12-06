@@ -1,10 +1,11 @@
 
-name: Build TaskFlow APK
+name: Build TaskFlow V2 APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - taskflow-v2
 
 jobs:
   build:
@@ -14,11 +15,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract TaskFlow project
+      - name: Extract TaskFlow V2
         run: |
-          unzip -o TaskFlow_con_compilacion_nube.zip
-          ls -la
-          ls -la TaskFlow/android
+          unzip -o "TaskFlow_V2(2).zip" -d .
+          ls -la android
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -26,29 +26,39 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Fix Java and Kotlin JVM targets
-        working-directory: TaskFlow/android
+      - name: Configure Java and Kotlin 17
+        working-directory: android
         run: |
-          sed -i '/android {/a\
+          sed -i '/^android {/a\
               compileOptions {\
                   sourceCompatibility = JavaVersion.VERSION_17\
                   targetCompatibility = JavaVersion.VERSION_17\
               }' app/build.gradle.kts
+          cat >> app/build.gradle.kts <<'EOF'
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
 
       - name: Build APK
-        working-directory: TaskFlow/android
+        working-directory: android
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TaskFlow-debug-apk
-          path: TaskFlow/android/app/build/outputs/apk/debug/app-debug.apk
+          name: TaskFlow-V2-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          
