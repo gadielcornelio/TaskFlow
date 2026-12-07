@@ -11,7 +11,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
       - name: Extract TaskFlow V3 project
-        run: unzip -o TaskFlow_V3.0_CORREGIDO.zip -d.
+        run: unzip -o TaskFlow_V3.1_COMPLETA.zip -d .
         
       - name: Set up JDK 17
         uses: actions/setup-java@v4
